@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AHB Protocol Design Project</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background-color: #1e1e2f;
+            display: grid;
+            gap: 50px;
+            grid-template-columns: 1fr;
+            margin: 0;
+            padding: 50px 0;
+            place-items: center;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .slide {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            width: 1280px;
+            height: 720px;
+            padding: 60px 80px;
+            display: flex;
+            flex-direction: column;
+            color: #1f2937;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .title-slide {
+            justify-content: center;
+            text-align: center;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+        }
+        .title-slide h1 { font-size: 72px; color: white; margin-bottom: 20px; }
+        .title-slide p { color: #bfdbfe; font-size: 32px; }
+
+        h2.slide-header {
+            font-size: 48px;
+            font-weight: 800;
+            color: #1d4ed8;
+            margin-top: 0;
+            margin-bottom: 40px;
+            border-bottom: 4px solid #bfdbfe;
+            padding-bottom: 15px;
+        }
+        h3 { font-size: 28px; color: #1e40af; margin-bottom: 15px; }
+        p, li { font-size: 24px; line-height: 1.6; color: #4b5563; }
+        ul { padding-left: 30px; margin-top: 0; }
+        li { margin-bottom: 15px; }
+
+        .highlight {
+            background-color: #dbeafe;
+            color: #1d4ed8;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .content { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+        
+        .img-box {
+            background-color: #f3f4f6;
+            border: 3px dashed #9ca3af;
+            border-radius: 12px;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280;
+            font-weight: 600;
+            font-size: 20px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .signal-grid {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 15px 30px;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        .signal-grid strong { color: #0f172a; font-size: 22px; }
+    </style>
+</head>
+<body>
+
+    <div class="slide title-slide">
+        <h1>Design of AHB Master</h1>
+        <p>Verilog Implementation of AMBA Advanced High-Performance Bus</p>
+        <div style="margin-top: 50px; font-weight: 600; letter-spacing: 2px;">DIGITAL SYSTEM DESIGN PROJECT</div>
+    </div>
+
+    <div class="slide">
+        <h2 class="slide-header">What is AHB?</h2>
+        <div class="content grid-2">
+            <div>
+                <h3>The Need for Standardization</h3>
+                <p>Peripherals like CPUs, RAM, and GPIOs need a way to communicate. Without a standard protocol, every block requires custom connections.</p>
+                <p><strong>AHB (Advanced High-Performance Bus)</strong> is part of the AMBA family, providing high-speed communication for system components.</p>
+                <p><strong>Why is AHB fast?</strong> It relies heavily on <span class="highlight">pipelining</span>, which drastically improves system throughput.</p>
+            </div>
+            <div class="img-box" style="padding: 0; overflow: hidden; border: none;">
+                <img src="block_diagram.png" style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <h2 class="slide-header">Architecture & Communication</h2>
+        <div class="content grid-2">
+            <div>
+                <h3>Key Components</h3>
+                <ul>
+                    <li><strong>Master:</strong> Initiates transactions (e.g., CPU, DMA). Generates address and control signals.</li>
+                    <li><strong>Slave:</strong> Responds to requests (e.g., Memory). Provides data and response.</li>
+                    <li><strong>Arbiter & Decoder:</strong> Manages multi-master access and selects the correct slave based on address.</li>
+                </ul>
+            </div>
+            <div>
+                <h3>The 2-Stage Pipeline</h3>
+                <div style="background: #eff6ff; border-left: 6px solid #3b82f6; padding: 20px; margin-bottom: 20px; border-radius: 4px;">
+                    <strong style="color: #1d4ed8; font-size: 24px;">1. Address Phase (Cycle 1)</strong><br>
+                    <span style="font-size: 20px;">Master sends Request Info (Address, Read/Write, Size).</span>
+                </div>
+                <div style="background: #f0fdf4; border-left: 6px solid #22c55e; padding: 20px; border-radius: 4px;">
+                    <strong style="color: #15803d; font-size: 24px;">2. Data Phase (Cycle 2)</strong><br>
+                    <span style="font-size: 20px;">Request is processed and actual Data is transferred.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <h2 class="slide-header">Crucial AHB Signals</h2>
+        <div class="content grid-2">
+            <div class="signal-grid">
+                <strong>HCLK / HRESETn</strong> <span>System Clock and Active-Low Reset</span>
+                <strong>HADDR</strong> <span>Address Bus (Memory Location)</span>
+                <strong>HWRITE</strong> <span>Read / Write Command</span>
+                <strong>HWDATA / HRDATA</strong> <span>Write Data / Read Data Buses</span>
+                <strong>HREADY</strong> <span>Slave signal: "I am ready" (Prevents wait states)</span>
+                <strong>HRESP</strong> <span>Slave response (Usually OKAY)</span>
+            </div>
+            <div>
+                <h3>HTRANS (Transfer Types)</h3>
+                <ul>
+                    <li><span class="highlight">0b00 (IDLE)</span>: No transfer</li>
+                    <li><span class="highlight">0b01 (BUSY)</span>: Master is busy</li>
+                    <li><span class="highlight">0b10 (NONSEQ)</span>: Start of a new transfer</li>
+                    <li><span class="highlight">0b11 (SEQ)</span>: Continuation of a burst</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <h2 class="slide-header">Master Module Design</h2>
+        <div class="content grid-2">
+            <div>
+                <h3>User-Defined Inputs (Testbench)</h3>
+                <ul>
+                    <li><strong>data_top:</strong> Data to be stored in Master's FIFO.</li>
+                    <li><strong>write_top:</strong> 1 for Write, 0 for Read.</li>
+                    <li><strong>beat_length:</strong> Size of burst (e.g., 4 beats).</li>
+                    <li><strong>enb:</strong> Triggers the Master to start sending.</li>
+                    <li><strong>addr_top:</strong> Starting base address.</li>
+                    <li><strong>wrap_enb:</strong> 1 for Wrap operation, 0 for Increment.</li>
+                </ul>
+            </div>
+            <div class="img-box" style="padding: 0; overflow: hidden; border: none;">
+                <img src="fsm_state.png" style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <h2 class="slide-header">Implementing Bursts: INCR vs WRAP</h2>
+        <div class="content grid-2">
+            <div>
+                <h3>INCR4 (Incrementing Burst)</h3>
+                <p>Address increments sequentially for 4 beats. For 32-bit (4-byte) data, the address simply adds 4 each cycle.</p>
+                <div style="background: #f8fafc; padding: 15px; border-radius: 8px; font-family: monospace; font-size: 20px;">
+                    addr_internal <= addr_internal + 4;
+                </div>
+                
+                <h3 style="margin-top: 30px;">WRAP4 (Wrapping Burst)</h3>
+                <p>Address increments but wraps at a 16-byte boundary to avoid crossing memory pages.</p>
+                <div style="background: #f8fafc; padding: 15px; border-radius: 8px; font-family: monospace; font-size: 18px;">
+                    if ((addr_internal + 4) == (wrap_base + 16))<br>
+                    &nbsp;&nbsp;addr_internal <= wrap_base;<br>
+                    else<br>
+                    &nbsp;&nbsp;addr_internal <= addr_internal + 4;
+                </div>
+            </div>
+            <div class="img-box" style="padding: 0; overflow: hidden; border: none;">
+                <img src="math_logic.png" style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <h2 class="slide-header">Simulation & Results</h2>
+        <div class="content grid-2">
+            <div>
+                <h3>Testbench Execution</h3>
+                <p>The Master and Slave modules were successfully connected in the testbench.</p>
+                <ul>
+                    <li>Data successfully pre-loaded into Master's FIFO.</li>
+                    <li><strong>Pipelining verified:</strong> Data phase correctly lags Address phase by 1 clock cycle.</li>
+                    <li>Both <strong>INCR4</strong> and <strong>WRAP4</strong> behaviors were validated in EPWave.</li>
+                </ul>
+            </div>
+            <div style="display:flex; flex-direction:column; gap: 20px;">
+                <div class="img-box" style="height: 190px; padding: 0; overflow: hidden; border: none;">
+                    <img src="incr4_waveform.png" style="width: 100%; height: 100%; object-fit: contain;">
+                </div>
+                <div class="img-box" style="height: 190px; padding: 0; overflow: hidden; border: none;">
+                    <img src="wrap4_waveform.png" style="width: 100%; height: 100%; object-fit: contain;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
